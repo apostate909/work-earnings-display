@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>上班收益显示器</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10 5v14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 4h12l-2 16H8L6 4Z"/><path d="M7 10c2.5-1.7 4 .9 6.4 0 .9-.35 2.1-1 3.6-.7" class="cup-water"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15A8.5 8.5 0 0 1 9 3.5 8.5 8.5 0 1 0 20.5 15Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6.5M4 5v6h6"/></symbol>
+  </svg>
+  <header id="browser-bar" class="browser-bar">
+    <button class="tool" data-view="settings" aria-label="打开设置" aria-controls="settings" aria-expanded="false"><svg class="icon"><use href="#i-panel"/></svg></button>
+    <span>上班收益显示器</span>
+    <button id="theme" class="tool" aria-label="浅色模式"><svg class="icon"><use id="theme-icon" href="#i-sun"/></svg></button>
+  </header>
+
+  <main>
+      <section id="dashboard" class="page" aria-labelledby="overview-title">
+        <div class="overview">
+          <header class="page-heading">
+            <h1 id="overview-title">收益总览</h1>
+            <div class="day-info">
+              <div class="date"><svg class="icon"><use href="#i-calendar"/></svg><span id="date"></span><span id="clock"></span></div>
+              <div id="status" class="status"><span></span><strong id="status-label"></strong></div>
+            </div>
+          </header>
+
+          <section class="hero card" aria-labelledby="earned-label">
+            <div class="hero-main">
+              <div class="eyebrow"><span class="accent-dot"></span><h2 id="earned-label">今日已赚</h2></div>
+              <div class="earnings"><span class="currency">¥</span><span id="earnings-whole">0</span><span id="earnings-decimal">.0000</span></div>
+              <div class="rate">当前速率 <strong id="rate">¥0.0000</strong><span>/ 秒</span></div>
+              <div class="shift-info">
+                <svg class="icon"><use href="#i-clock"/></svg><span id="countdown-label"></span><strong id="countdown"></strong>
+              </div>
+            </div>
+            <div class="hero-progress">
+              <div class="ring">
+                <svg viewBox="0 0 124 124" aria-hidden="true">
+                  <circle class="track" cx="62" cy="62" r="54"/>
+                  <circle id="ring-value" class="ring-value" cx="62" cy="62" r="54" pathLength="100" stroke-dasharray="0 100"/>
+                </svg>
+                <div><strong id="progress">0.0%</strong><span>今日工时进度</span></div>
+              </div>
+              <div class="hours"><strong id="worked">0.00</strong> / <span id="planned">7.50</span> 小时</div>
+            </div>
+          </section>
+
+          <section class="habits card" aria-label="每日打卡">
+            <button id="pee" class="habit" type="button" title="点击记录，达到目标后再点清零">尿尿 <strong id="pee-count">0/1</strong></button>
+            <button id="poo" class="habit" type="button" title="点击记录，达到目标后再点清零">拉屎 <strong id="poo-count">0/1</strong></button>
+            <div class="water"><span>喝水</span><div id="cups" class="cups" role="group" aria-label="喝水杯数"></div></div>
+          </section>
+        </div>
+
+        <div class="metrics">
+          <section class="card metric">
+            <h2><svg class="icon"><use href="#i-calendar"/></svg>本月累计</h2>
+            <strong class="metric-value" id="month-total">¥0.00</strong>
+            <p>此前工作日按满勤估算</p>
+          </section>
+          <section class="card metric">
+            <h2><svg class="icon"><use href="#i-clock"/></svg>满勤日薪</h2>
+            <strong class="metric-value" id="daily-total">¥0.00</strong>
+            <p>时薪 <span id="hourly-rate">¥0.00</span></p>
+          </section>
+          <section class="card metric" id="goal-card">
+            <h2><svg class="icon"><use href="#i-target"/></svg>今日小目标</h2>
+            <strong class="metric-value" id="goal-total">¥0.00</strong>
+            <p id="goal-note"></p>
+          </section>
+          <section class="card timer" aria-labelledby="timer-title">
+            <div class="timer-label"><div class="timer-icon"><svg class="icon"><use href="#i-clock"/></svg></div><div><h2 id="timer-title">独立计时器</h2><p>记录一段工作时间</p></div></div>
+            <div class="timer-controls">
+              <strong id="stopwatch">00:00:00</strong>
+              <button id="reset-timer" class="button icon-button" title="重置计时器" aria-label="重置计时器" disabled><svg class="icon"><use href="#i-reset"/></svg></button>
+              <button id="toggle-timer" class="button primary"><svg class="icon"><use id="timer-action-icon" href="#i-play"/></svg><span id="timer-action">开始计时</span></button>
+            </div>
+          </section>
+        </div>
+      </section>
+  </main>
+
+      <dialog id="settings" class="drawer" aria-labelledby="settings-title">
+        <header class="drawer-header"><h1 id="settings-title">设置</h1><button id="close-settings" class="tool" type="button" aria-label="关闭设置" autofocus><svg class="icon"><use href="#i-close"/></svg></button></header>
+        <form id="settings-form" class="settings-form">
+          <section class="card form-section">
+            <h2>收益参数</h2>
+            <label class="check"><input name="useMonthlyIncome" type="checkbox"> 按月收入换算时薪</label>
+            <div class="fields">
+              <label id="hourly-field">时薪（元 / 小时）<input name="hourly" type="number" min="0" max="1000000" step="0.01" required></label>
+              <label id="monthly-income-field" hidden>月收入（元）<input name="monthlyIncome" type="number" min="0" max="1000000" step="0.01" required disabled aria-describedby="hourly-preview"></label>
+              <label>今日小目标（元）<input name="goal" type="number" min="0" max="1000000" step="0.01" required aria-describedby="goal-help"></label>
+            </div>
+            <p id="goal-help" class="field-note">设为 0 时，独立计时器会取代小目标卡片。</p>
+            <p id="hourly-preview" class="field-note" role="status" hidden></p>
+          </section>
+          <section class="card form-section">
+            <h2>工作班表</h2>
+            <div class="fields">
+              <label>上班时间<input name="start" type="time" required></label>
+              <label>下班时间<input name="end" type="time" required></label>
+            </div>
+            <label class="check"><input name="breakEnabled" type="checkbox"> 扣除休息时间</label>
+            <div class="fields" id="break-fields">
+              <label>休息开始<input name="breakStart" type="time" required></label>
+              <label>休息结束<input name="breakEnd" type="time" required></label>
+            </div>
+            <fieldset><legend>工作日</legend><div class="days" id="days"></div></fieldset>
+          </section>
+          <section class="card form-section">
+            <h2>每日打卡目标</h2>
+            <div class="fields habit-fields">
+              <label>尿尿（次）<input name="peeGoal" type="number" min="0" max="20" step="1" required></label>
+              <label>拉屎（次）<input name="pooGoal" type="number" min="0" max="20" step="1" required></label>
+              <label>喝水（杯）<input name="waterGoal" type="number" min="0" max="12" step="1" required></label>
+            </div>
+            <p class="field-note">每天重新计数，目标设为 0 可关闭对应打卡。</p>
+          </section>
+          <div class="form-actions"><p id="form-message" role="status"></p><button type="submit" class="button primary">保存设置</button></div>
+          <div class="transfer">
+            <span class="local">数据保存在本机</span>
+            <button id="export-settings" class="text-button" type="button">导出本机设置</button>
+            <button id="import-settings" class="text-button" type="button" hidden>导入旧版设置</button>
+            <input id="settings-file" type="file" accept=".json,application/json" hidden>
+            <p id="transfer-message" role="status"></p>
+          </div>
+        </form>
+      </dialog>
+</body>
+</html>
